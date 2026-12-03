@@ -43,15 +43,19 @@ def jpeg_dimensions(data: bytes) -> tuple[int, int]:
     raise ValueError("JPEG frame header not found")
 
 
-def main() -> None:
-    source = Path(__file__).resolve().parent / "assets" / "kitten.jpg"
-    data = source.read_bytes()
+def validate(data: bytes) -> None:
     if not data.startswith(b"\xff\xd8"):
         raise ValueError("picture is not a JPEG")
     if len(data) > MAX_SIZE:
         raise ValueError("picture exceeds size limit")
     if jpeg_dimensions(data) != EXPECTED_SIZE:
         raise ValueError("picture is not 1024x1024")
+
+
+def main() -> None:
+    source = Path(__file__).resolve().parent / "assets" / "kitten.jpg"
+    data = source.read_bytes()
+    validate(data)
 
     output_dir = Path(os.environ.get("ENTRY_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
